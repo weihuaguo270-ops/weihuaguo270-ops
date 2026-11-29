@@ -2,80 +2,63 @@
 
 **哈尔滨工程大学 · 计算机科学与技术 · 2027 届本科**
 
-关注 **Agent 应用、后端工程、LLM 评测与推理优化**。希望把模型能力放进具体的工作流程：整理知识、理解团队积累，在需要写入或交付时让用户确认，并用可复现的实验检查结果。
+关注 **Agent 业务应用与 Go 后端开发**。围绕实际工作中的知识整理与库存处理，分别建设业务应用和后端服务，重视完整流程、数据一致性与可复现验证。
 
-目前重点建设 [work-assistant](https://github.com/weihuaguo270-ops/work-assistant)：把网页中的知识整理成个人文档，再通过授权共享和主题汇总，让团队了解彼此的积累。同时维护受控变更交付、库存预占，以及配套的失败分析、评测和推理实验项目。
+## 两个主项目
 
-## 项目一览
-
-以下进展核对于 **2026-11-29（北京时间）**，以各仓公开默认分支、发布记录与现有验证材料为依据。
-
-| 项目 | 解决什么问题 | 当前进展 |
+| 项目 | 方向 | 核心工作 |
 | --- | --- | --- |
-| [**work-assistant**](https://github.com/weihuaguo270-ops/work-assistant) | 把网上资料变成可检索的个人知识，并汇总团队已授权文档 | 已发布 [v0.11.0-rc.1](https://github.com/weihuaguo270-ops/work-assistant/releases/tag/v0.11.0-rc.1) 预发布版；个人工作区、团队知识汇总和专用 Agent 已合并 |
-| [**inventory-write-control**](https://github.com/weihuaguo270-ops/inventory-write-control) | 同一库存的并发预占、支付确认与超时释放 | S1 预占闭环已有本机验收记录，覆盖幂等、并发不超卖及 RocketMQ 消费；改价改库存尚未实现 |
-| [**change-delivery**](https://github.com/weihuaguo270-ops/change-delivery) | 把 Issue 经影子执行和人工审批转成待审查的变更 | P1 mock 原型已验收；Draft PR 当前是本地模拟产物，P2 Go 服务侧仅完成范围确认 |
-| [**trace-debugger**](https://github.com/weihuaguo270-ops/trace-debugger) | 从 Agent 轨迹找出失败信号，检查版本回归 | 已有规则打标、baseline 对比、findings 导出和回归依据追溯；当前默认分支 CI 通过 |
-| [**llm-eval-engine**](https://github.com/weihuaguo270-ops/llm-eval-engine) | 把过程、业务结果与失败证据变成发版前判断 | 已有 Judge 校准、结果评测、判定依据身份检查及 pass / review / hold；当前默认分支 CI 与 Benchmark Regression 通过 |
-| [**llm-inference-pipeline**](https://github.com/weihuaguo270-ops/llm-inference-pipeline) | 比较推理延迟、缓存占用和解码策略 | 已公开 Prefill/Decode、KV Cache、GQA/MLA 与解码基准；最新 GitHub Release 为 [v0.3.0](https://github.com/weihuaguo270-ops/llm-inference-pipeline/releases/tag/v0.3.0) |
+| [**work-assistant**](https://github.com/weihuaguo270-ops/work-assistant) | 业务应用 · Agent 工作区 | 网页知识整理、个人文档管理、授权共享与团队知识汇总 |
+| [**inventory-write-control**](https://github.com/weihuaguo270-ops/inventory-write-control) | Go 后端 · 库存服务 | 幂等预占、并发库存控制、支付确认、超时释放与消息处理 |
 
-版本发布与默认分支进度分别记录：两个质量工具已有后续主干更新，最新 GitHub Release 均仍为 `v0.5.0`。推理项目的目录整理与新增 GPU 实验材料尚在本地，未计作已公开交付。
+## work-assistant｜个人与团队知识工作区
 
-## 重点项目：个人与团队知识工作区
+**把网上的知识变成自己的文档，让团队看见彼此的积累。**
 
-[**work-assistant**](https://github.com/weihuaguo270-ops/work-assistant) 围绕一条持续工作的路径展开：
+读过的文章往往只留下链接，团队成员也很难了解同事最近积累了什么。work-assistant 让用户把网页链接和整理要求交给 Agent，得到带来源和标签的文档；个人再决定哪些资料共享给团队，按时间、标签和成员组织汇总。
 
-**网页或文件 → 按用途整理 → 生成文档与标签 → 确认保存 → 搜索、引用与修订 → 授权团队汇总 → Agent 分析。**
+**读取资料 → 整理文档与标签 → 确认保存 → 搜索与引用讨论 → 授权共享 → 团队汇总与分析。**
 
-- **网页变成自己的文档。** 给出链接、读者和整理要求，Agent 生成操作手册、专题笔记或升级清单，保留来源并建议标签；确认保存后进入个人库。
-- **在文档旁继续工作。** 支持文件与文件夹批量导入、关键词和标签检索、选文引用、文档专属会话、版本历史与恢复。
-- **从个人积累形成团队视野。** 管理员创建团队并生成一次性邀请码；作者决定文档保持私密，还是授权给指定团队。团队按日期、标签和成员组织汇总，读取源文档最新保存的内容。
-- **让 Agent 帮助理解汇总。** 在获准访问的文档中搜索、比较和归纳，回答带作者、来源与版本，每个成员的分析会话分别保存。
+- **按用途整理资料。** 根据读者、结构和关注点，把网页整理成操作手册、专题笔记或升级清单；支持本地文件与文件夹批量导入。
+- **在文档旁持续工作。** 搜索标题与正文、编辑标签、引用选中文字与 Agent 讨论；文档会话分别保存，历史版本可以查看和恢复。
+- **组织团队知识。** 管理员创建团队、生成一次性邀请码并管理成员；作者控制文档的私密与共享范围，团队汇总读取最新已保存内容。
+- **让 Agent 理解团队资料。** 在获准访问的汇总内搜索、比较和归纳，回答保留作者、来源与文档版本。生成草稿与保存文档分开，更新需要明确授权。
 
-本机工作区使用 SQLite 与本机会话文件；企业入口提供 OIDC 登录接入，使用 PostgreSQL 保存团队相关数据。RC 已完成隔离安装、数据备份恢复及实现方数据库与浏览器验证，团队独立复验、真实企业 IdP 和真实模型分析质量仍待完成。网站视频整理处于后续规划阶段。
+**技术实现：** Python、FastAPI、JavaScript；本机文档使用 SQLite，企业入口使用 PostgreSQL 并提供 OIDC 登录接入。个人与团队 Agent 复用现有运行时、模型配置、工具调用和流式事件。
 
-[使用与部署](https://github.com/weihuaguo270-ops/work-assistant#快速开始) · [团队知识汇总](https://github.com/weihuaguo270-ops/work-assistant#团队知识汇总) · [RC 发布与附件](https://github.com/weihuaguo270-ops/work-assistant/releases/tag/v0.11.0-rc.1) · [团队实现与验证范围](https://github.com/weihuaguo270-ops/work-assistant/blob/main/docs/specs/team-knowledge/evidence/implementation-20261128.md)
+**当前进展：** 已发布 [v0.11.0-rc.1](https://github.com/weihuaguo270-ops/work-assistant/releases/tag/v0.11.0-rc.1) 预发布版，个人与团队工作区已合并到 `main`。已有隔离安装、数据库备份恢复与实现方浏览器验证；团队独立复验、真实企业登录及真实模型分析质量仍待完成。
 
-## 受控执行与后端工程
+[项目介绍与启动](https://github.com/weihuaguo270-ops/work-assistant#快速开始) · [团队知识汇总](https://github.com/weihuaguo270-ops/work-assistant#团队知识汇总) · [发布与安装包](https://github.com/weihuaguo270-ops/work-assistant/releases/tag/v0.11.0-rc.1) · [实现与验证范围](https://github.com/weihuaguo270-ops/work-assistant/blob/main/docs/specs/team-knowledge/evidence/implementation-20261128.md)
 
-### 库存预占
+## inventory-write-control｜Go 库存预占后端
 
-[inventory-write-control](https://github.com/weihuaguo270-ops/inventory-write-control) 使用 **Go、PostgreSQL、Redis 与 RocketMQ** 实现订单预占路径。Redis 执行原子库存扣减，PostgreSQL 用行锁落账；支付成功确认占用，超时事件释放预占，重复请求和事件走幂等处理。
+**围绕同一份库存，处理并发下单、重复请求、支付确认与超时释放。**
 
-[S1 验收记录](https://github.com/weihuaguo270-ops/inventory-write-control/blob/main/docs/S1-SLICE.md) 已记录并发预占、支付确认、超时释放和真实 RocketMQ 消费。后续改价改库存与模型草案属于另一个尚未实现的切片。
+库存服务需要同时回答几个问题：多笔订单争抢同一 SKU 时如何限制成功数量，重复请求如何避免重复扣减，支付和超时消息重投时如何让状态只变化一次。
 
-### 受控变更交付
+**下单预占 → PostgreSQL 落账 → 支付确认或超时释放 → 重放与并发验收。**
 
-[change-delivery](https://github.com/weihuaguo270-ops/change-delivery) 验证 **Issue → shadow → 人工审批 → mock Draft PR** 的流程。审批绑定 `plan_sha256`，计划变化后需要重新审批。
+- **幂等预占。** 按幂等键查找已有预占记录，重复请求返回既有结果；Redis Lua 原子检查并扣减热库存。
+- **事务与并发控制。** PostgreSQL 使用行锁检查可售数量并写入预占记录；数据库处理失败时执行对应的 Redis 补偿。
+- **库存状态流转。** 支付成功确认占用，超时未支付释放预占；通过事件 ID 处理重复投递。
+- **消息与接口共用处理路径。** RocketMQ 消费支付与超时事件，演示接口使用同一事件分发逻辑，便于对照验证。
 
-[P1 验收记录](https://github.com/weihuaguo270-ops/change-delivery/blob/main/docs/P1_ACCEPTANCE.md) 覆盖正常流程、未授权和指纹不一致等情况。下一阶段的 Go 服务侧已确定 Webhook、任务队列、状态持久化和 GitHub API 的范围，实际服务实现尚未开始。
+**技术实现：** Go、PostgreSQL、Redis、RocketMQ、Docker Compose；目前采用单服务实现预占主路径。
 
-## 失败分析与发版前评测
+**当前进展：** S1 闭环已有本机验收记录，覆盖预占、确认、释放、幂等与真实 RocketMQ 消费。其中一次并发验收记录为：可售库存 8，并发请求 28，成功 8、冲突 20。改价和改可售库存属于后续尚未实现的切片。
 
-这两个工具分别承担不同工作，也可通过 Format B / Episode 轨迹参与应用的离线验证：
-
-- [**trace-debugger**](https://github.com/weihuaguo270-ops/trace-debugger)：检测工具报错、空检索、重复调用、验收失败等规则信号，比较基线，导出 findings，并通过 `verification_ref` 关联可检查的回归依据。
-- [**llm-eval-engine**](https://github.com/weihuaguo270-ops/llm-eval-engine)：消费轨迹、业务结果与 failure-gate，进行过程与结果评测、Judge 校准和证据汇总，给出 `pass`、`review` 或 `hold`。主干已补充判定依据身份与 Rubric 指纹检查。
-
-当前结果来自离线评测、CI 与沙箱实验。各仓保留校准方法、数据划分和复现入口，便于核对具体结论。
-
-[Trace Debugger 当前状态](https://github.com/weihuaguo270-ops/trace-debugger/blob/master/docs/STATUS.md) · [LLM Eval Engine 当前状态](https://github.com/weihuaguo270-ops/llm-eval-engine/blob/master/docs/STATUS.md)
-
-## 推理实验
-
-[llm-inference-pipeline](https://github.com/weihuaguo270-ops/llm-inference-pipeline) 使用 NumPy 建立参考实现，用 PyTorch 对比 **Prefill/Decode、Static/Paged/Prefix KV Cache、GQA/MLA 和解码策略**，分别测量 TTFT、TPOT、吞吐与缓存开销。
-
-公开基准按具体硬件和负载解释结果。本地新增的 GPU 实验清单与目录整理待提交、验证后再同步公开材料。
+[项目介绍与运行](https://github.com/weihuaguo270-ops/inventory-write-control) · [S1 流程与验收记录](https://github.com/weihuaguo270-ops/inventory-write-control/blob/main/docs/S1-SLICE.md) · [项目范围](https://github.com/weihuaguo270-ops/inventory-write-control/blob/main/docs/SCOPE.md)
 
 ## 技术与关注方向
 
-- **应用与服务：** Python、Go、FastAPI、JavaScript、PostgreSQL、SQLite、Redis、RocketMQ。
-- **Agent 与质量：** ReAct、工具调用、流式输出、上下文管理、文档引用与版本、轨迹分析、Judge 校准与发布前评测。
-- **推理与实验：** PyTorch、NumPy、Prefill/Decode、KV Cache、GQA/MLA、解码策略与性能基准。
-- **工程交付：** GitHub Actions、pytest、容器化、隔离测试与可复现验证。
+- **业务应用：** Python、FastAPI、JavaScript、Agent 工具调用、流式交互、文档与会话管理。
+- **后端开发：** Go、REST API、PostgreSQL 事务与行锁、Redis Lua、RocketMQ、幂等与异常补偿。
+- **工程实践：** Git、GitHub Actions、pytest、Docker Compose、隔离测试与可复现验收。
 
 ## 联系
 
 - **Email：** weihuaguo270@gmail.com
 - **GitHub：** [weihuaguo270-ops](https://github.com/weihuaguo270-ops)
-- 寻找 Agent 研发、LLM 评测、大模型推理与后端工程相关的实习或工程机会。
+- 寻找 **Agent 应用研发 / Go 后端开发** 相关实习或工程机会。
+
+项目进展核对日期：2026-11-29（北京时间）。
